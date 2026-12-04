@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Word Hunt Solver &amp; Board Generator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body>
+  <header class="page-header">
+    <div class="header-inner">
+      <div>
+        <h1>Word Hunt Solver &amp; Board Generator</h1>
+        <p class="subtitle">4&times;4 grid solver powered by Flask, prefix pruning, and 8-direction DFS</p>
+      </div>
+      <p class="dict-badge">{{ "{:,}".format(dictionary_size) }} accepted words</p>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left panel: editable 4x4 grid + controls -->
+    <section class="panel" aria-labelledby="board-heading">
+      <div class="panel-header">
+        <h2 id="board-heading">4&times;4 Letter Grid</h2>
+        <p class="hint-text">Type letters, use arrows, or paste 16 letters</p>
+      </div>
+
+      <form id="board-form" novalidate>
+        <div id="board-stage" class="board-stage">
+          <div id="board-grid" class="board-grid" role="group" aria-label="4 by 4 letter grid"></div>
+          <svg id="path-overlay" class="path-overlay" aria-hidden="true"></svg>
+        </div>
+
+        <div class="actions-row">
+          <button type="submit" id="solve-btn" class="btn btn-primary">Solve Board</button>
+          <button type="button" id="generate-btn" class="btn btn-secondary">Generate New Board</button>
+          <button type="button" id="clear-btn" class="btn btn-ghost">Clear</button>
+        </div>
+
+        <div class="generator-bar">
+          <div class="field-inline">
+            <label for="min-words">Min required words:</label>
+            <input
+              type="number"
+              id="min-words"
+              name="minWords"
+              min="1"
+              max="500"
+              step="1"
+              value="30"
+              inputmode="numeric"
+            >
+            <span class="field-hint">Default: 30</span>
+          </div>
+        </div>
+      </form>
+
+      <p id="status-message" class="status-message" role="status" aria-live="polite">
+        Generating initial board&hellip;
+      </p>
+    </section>
+
+    <!-- Right panel: metrics + scrollable word list -->
+    <section class="panel" aria-labelledby="results-heading">
+      <div class="panel-header">
+        <h2 id="results-heading">Found Words</h2>
+        <p id="active-word-indicator" class="active-word-indicator">Hover or click a word to trace path</p>
+      </div>
+
+      <div class="stats-grid" aria-label="Board summary">
+        <div class="stat-card">
+          <span class="stat-label">Words Found</span>
+          <strong id="word-count" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Total Score</span>
+          <strong id="total-score" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Attempts</span>
+          <strong id="attempts-count" class="stat-value">&mdash;</strong>
+        </div>
+      </div>
+
+      <div class="word-list-container">
+        <ul id="word-list" class="word-list" role="list" aria-label="Found words sorted by score"></ul>
+        <p id="empty-state" class="empty-state">
+          No words yet. Generate a board or enter letters and click <strong>Solve Board</strong>.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <p>Scoring: 3 letters = 100 &middot; 4 = 400 &middot; 5 = 800 &middot; 6 = 1,400 &middot; 7+ = 1,800 + 400 per extra letter</p>
+  </footer>
+</body>
+</html>
